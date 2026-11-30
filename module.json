@@ -1,16 +1,12 @@
 {
   "id": "cinematic",
   "title": "Cinematic",
-  "description": "Shows a loading screen while a new scene is loading. With tips, music, background images, wildcard support, and a brand new cinematic custom loading screen.",
+  "description": "Loading screens, eyecatches and cutscenes built on a timeline.",
   "version": "2.0.0",
   "authors": [
     {
       "name": "Drakul",
       "url": "https://github.com/DrakuI"
-    },
-    {
-      "name": "NoWitchCraft",
-      "discord": "nowitchcraft"
     }
   ],
   "url": "https://github.com/DrakuI/cinematic",
@@ -33,13 +29,11 @@
     "conflicts": [
       {
         "id": "custom-loading-screen",
-        "type": "module",
-        "reason": "The module this one replaces."
+        "type": "module"
       },
       {
         "id": "loading-screen",
-        "type": "module",
-        "reason": "Same feature set."
+        "type": "module"
       }
     ]
   },

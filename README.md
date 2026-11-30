@@ -1,68 +1,64 @@
-[![Downloads](https://img.shields.io/github/downloads/DrakuI/cinematic/total?label=downloads&style=for-the-badge)](https://github.com/DrakuI/cinematic/releases)
-[![Foundry Version](https://img.shields.io/badge/dynamic/json?label=Foundry&query=%24.compatibility.verified&url=https%3A%2F%2Fgithub.com%2FDrakuI%2Fcinematic%2Freleases%2Flatest%2Fdownload%2Fmodule.json&color=orange&style=for-the-badge)](https://foundryvtt.com/packages/cinematic)
-[![Patreon](https://img.shields.io/badge/Patreon-F96854?logo=patreon&logoColor=white&style=for-the-badge)](https://patreon.com/noiterpg?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink)
-[![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/RNTmfrcmUC)
-
 # Cinematic
 
-Fork of [Loading Screen System](https://github.com/NoWitchCraft/loading-screen) 2.3.2 by NoWitchCraft
-(Apache-2.0) for Foundry VTT v14 (verified on 14.369). It shows a themed loading screen while a scene loads.
+Loading screens, eyecatches and cutscenes for Foundry VTT, built on a timeline.
 
-## Features
+## Use
 
-- Four designs: Standard, Minimalist, Cinematic, Fantasy/RPG.
-- Tips in a bar anchored to the bottom of the screen, rotating at a set interval. Custom tips: one per line.
-- Images from a folder, a file or a wildcard pattern; one is chosen at random and, optionally, they rotate with a
-  crossfade. Videos (webm, mp4) work too. Without images the scene's own background is used.
-- Loading music from a file, folder or wildcard pattern, with volume, fade-out or play to the end, a per-browser
-  switch and a per-scene choice.
-- Minimum display time; a click closes the screen once the scene is ready.
-- Progress bar fed by the real texture loading.
-- Preview from the module settings.
-- Custom screens: a full-screen cinematic transition between maps, with music, camera movement, and macro support.
+Game Settings > Configure Settings > Cinematic opens the editor.
 
-## Wildcard Sources
-
-| Entry | Meaning |
-| --- | --- |
-| `worlds/my-world/loading` | every image (or track) in the folder |
-| `worlds/my-world/loading/tavern.webp` | only that file |
-| `worlds/my-world/loading/tavern-*.webp` | all tavern- webp files |
-| `worlds/my-world/loading/*.{webp,jpg}` | alternatives |
-| `worlds/my-world/loading/*/*.webp` | wildcards in folder names |
-| `worlds/my-world/loading/**` | the folder and all its sub-folders |
-
-## Custom screens
-
-https://github.com/user-attachments/assets/3816eb39-278a-4c94-a034-609805da8b4c
-
-Can control media and macro for video, image or something to fill the screen, sounds and where this sound plays or ends, camera controls for cinematic views and a forward to a scene, which loads before the custom screen.
-
-**Stop**: The GM has a purple button in the top right corner, interrupts everything.
-
-Macros run at "When it starts", "Scene appears" or "Camera stops", after their delay, once, on the active GM's client;
-
-Players see what their tokens can see, but walls are not visible during custom loading screens.
+- The list on the left holds the screens. The checkbox marks the default screen.
+- Each screen has a timeline. The buttons at the bottom add elements: Macro, Audio, Image, Text, Forward to, Camera.
+- Drag a block to move it, drag its ends to change how long it lasts.
+- A screen with a Forward to can be chosen in a scene's configuration (Miscellaneous tab), or be the default.
+- A screen without one is played from a macro. The Macro button copies the code.
 
 ## API
 
 ```js
-const api = game.modules.get("custom-loading-screen").api;
-api.preview({scene: "SceneId", duration: 8}); // show the screen on this client only
-api.hide();                                    // close the current screen
-await api.resolveMedia("worlds/my-world/loading/*.webp", "image");
-await api.refreshCache();                      // GM: resolve all sources again
+const cinematic = game.modules.get("cinematic").api;
+cinematic.play("Screen name");
+cinematic.play("Screen name", {scene: "Scene name"});
+cinematic.preview("Screen name");
+cinematic.stop();
+cinematic.open();
+```
 
-api.custom.list();                             // saved custom screens
-api.custom.play("Intro");                      // GM: play for everyone (id or name)
-api.custom.changeScene("Intro", "Greenest");   // GM: play it on the way to another scene than its Forward to
-api.custom.stop();                             // GM: interrupt it everywhere; player: here
-api.custom.preview("Intro");                   // this client only
-api.custom.skip();                             // next phase of the custom screen playing here
-api.custom.open();                             // the Custom Screens window
+## Finishers
+
+On D&D 5e, with or without midi-qol, an item can run a macro when something happens with it. A GM opens the item's
+sheet, then the menu in its header, then Finishers, and picks a macro of the world for each trigger wanted.
+
+| Group | Triggers |
+| --- | --- |
+| Use | Used |
+| Attack | Hit, Critical hit, Miss, Fumble |
+| Saving throw | Save failed, Save succeeded |
+| Damage | Damage, Bloodied, Kill, Critical kill, Overkill, Multikill, Last enemy |
+| Healing | Heal, Revive |
+
+- Where several triggers of a group apply to the same target, only the last one in the list that has a macro runs.
+- A macro runs once for a use, on the GM's client, whoever used the item.
+- A macro runs only if it was picked in the Finishers window and no player is able to edit it.
+- Other game systems get no option on their items. A trigger can be fired there through the API.
+
+A finisher macro gets these variables:
+
+| Variable | Value |
+| --- | --- |
+| `trigger` | Id of the trigger, such as `"kill"` |
+| `item`, `activity` | The item, and its activity when known |
+| `actor`, `token` | Who used the item |
+| `targets`, `target` | TokenDocuments the trigger is about, and the first of them |
+| `critical` | Whether the attack, or the attack behind the damage, was a critical hit |
+
+```js
+const finishers = game.modules.get("cinematic").api.finishers;
+finishers.triggers();
+finishers.of(item);
+finishers.bind(item, "kill", macro.uuid);
+finishers.fire(item, "kill", {targets: [token]});
 ```
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE). Original work by NoWitchCraft; modified files carry a notice at the top.
-Includes the libWrapper shim by Rui Pinheiro (LGPL-3.0-or-later), in scripts/lib/lib-wrapper-shim.js.
+MIT

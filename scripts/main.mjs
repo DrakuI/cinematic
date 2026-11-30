@@ -8,7 +8,6 @@
  */
 
 import {MODULE_ID, hasForward, normalizeScreen, seedLoadingScreen} from "./model.mjs";
-import {V1_ID, screenFromV1, usedV1} from "./legacy.mjs";
 import {cacheKey, resolveSpec, splitSpec} from "./paths.mjs";
 import {Session, planPicks} from "./player.mjs";
 import {mountEditor} from "./editor-ui.mjs";
@@ -804,36 +803,12 @@ function registerSettings() {
   });
 }
 
-/**
- * What a package id has stored in the world, whether or not its settings are registered now.
- * @param {string} id
- * @returns {Record<string, *>}   Values by setting key
- */
-function storedSettings(id) {
-  const prefix = `${id}.`;
-  const found = {};
-  for ( const setting of game.settings.storage.get("world") ?? [] ) {
-    if ( setting.key?.startsWith(prefix) ) found[setting.key.slice(prefix.length)] = setting.value;
-  }
-  return found;
-}
-
-/**
- * Give a world its first screen, once: the loading screen of the module this one replaces, from the options a world
- * that used it has stored, otherwise the built-in loading screen.
- */
+/** Give a new world its loading screen, as the default. */
 async function seed() {
   if ( !installed() || !game.users.activeGM?.isSelf || game.settings.get(MODULE_ID, "seeded") ) return;
   if ( !store.screens().length ) {
-    const fresh = {name: t("Seed.name"), tips: t("Seed.tips")};
-    const old = storedSettings(V1_ID);
-    if ( usedV1(old) ) {
-      const {screen, isDefault} = screenFromV1(old, fresh);
-      await store.save({screens: [screen], defaultId: isDefault ? screen.id : ""});
-    } else {
-      const screen = seedLoadingScreen(fresh);
-      await store.save({screens: [screen], defaultId: screen.id});
-    }
+    const screen = seedLoadingScreen({name: t("Seed.name"), tips: t("Seed.tips")});
+    await store.save({screens: [screen], defaultId: screen.id});
   }
   await game.settings.set(MODULE_ID, "seeded", true);
 }
@@ -918,7 +893,7 @@ export async function dispose() {
 }
 
 /** For tests. */
-export const internals = {engine, store, host, openEditor, seed};
+export const internals = {engine, store, host, openEditor};
 
 // Loaded after the world started, as when developing: run the steps whose hooks already fired
 if ( globalThis.game?.ready ) {
