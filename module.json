@@ -1,8 +1,8 @@
 {
   "id": "custom-loading-screen",
-  "title": "Custom Loading Screen",
+  "title": "Cinematic",
   "description": "Shows a loading screen while a new scene is loading. With tips, music, background images, wildcard support, and a brand new cinematic custom loading screen.",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "authors": [
     {
       "name": "Drakul",
@@ -15,7 +15,7 @@
   ],
   "url": "https://github.com/DrakuI/custom-loading-screen",
   "manifest": "https://github.com/DrakuI/custom-loading-screen/releases/latest/download/module.json",
-  "download": "https://github.com/DrakuI/custom-loading-screen/releases/download/v1.0.1/module.zip",
+  "download": "https://github.com/DrakuI/custom-loading-screen/releases/download/v2.0.0/module.zip",
   "bugs": "https://github.com/DrakuI/custom-loading-screen/issues",
   "readme": "https://github.com/DrakuI/custom-loading-screen/blob/main/README.md",
   "license": "LICENSE",
@@ -24,19 +24,30 @@
     "verified": "14.369"
   },
   "relationships": {
+    "recommends": [
+      {
+        "id": "lib-wrapper",
+        "type": "module"
+      }
+    ],
     "conflicts": [
+      {
+        "id": "cinematic",
+        "type": "module",
+        "reason": "The same module, as it was distributed by file."
+      },
       {
         "id": "loading-screen",
         "type": "module",
-        "reason": "Same feature set; this package is a fork of it."
+        "reason": "Same feature set."
       }
     ]
   },
   "esmodules": [
-    "scripts/loading-screen.js"
+    "scripts/main.mjs"
   ],
   "styles": [
-    "styles/loading-screen.css"
+    "styles/cinematic.css"
   ],
   "languages": [
     {
@@ -44,5 +55,6 @@
       "name": "English",
       "path": "lang/en.json"
     }
-  ]
+  ],
+  "socket": true
 }

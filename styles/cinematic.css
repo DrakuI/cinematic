@@ -1,0 +1,783 @@
+/**
+ * Cinematic: the overlay a screen plays on, the hidden-interface mode and the editor window.
+ * Every selector starts with "cin-" or sits under a "cin-" body class.
+ */
+
+/* ============================================
+   STAGE
+   ============================================ */
+
+/* Above the interface and its windows, below full-screen cut-in overlays of other modules (10000). */
+#cin-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+}
+
+#cin-stage.cin-sound-only {
+  pointer-events: none;
+}
+
+#cin-stage.cin-no-cursor {
+  cursor: none;
+}
+
+/* Shown while the browser still refuses sound: it needs one click on the page. */
+.cin-sound-hint {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  z-index: 9000;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ebe5d9;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* A skipped screen goes black at once, changes scene behind it and fades away. */
+#cin-stage.cin-skipping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  animation: cin-cover 0.15s ease both;
+}
+
+@keyframes cin-cover {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cin-el {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cin-el > .cin-fx {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* A size container, so what is drawn over the picture can be sized by it (cq units). */
+.cin-image {
+  container-type: size;
+}
+
+.cin-image > .cin-fx {
+  overflow: hidden;
+}
+
+.cin-blur {
+  position: absolute;
+  inset: 0;
+}
+
+.cin-media,
+.cin-dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cin-media {
+  display: block;
+  border: none;
+  max-width: none;
+}
+
+/* Dark edges, sized by the picture: 150 px of blur and 50 px of spread on a picture 918 px high. */
+.cin-dim {
+  box-shadow: inset 0 0 16.3cqmin 5.4cqmin rgba(0, 0, 0, var(--cin-edge, 0));
+}
+
+/* Just under the middle, where a line of text centered a little above it leaves room: 400 x 4 px on a picture
+   918 px high. */
+.cin-bar {
+  position: absolute;
+  left: 50%;
+  top: 53.15%;
+  width: min(43.5cqh, 80%);
+  height: max(3px, 0.44cqh);
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.cin-bar-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #d8d2c6, #8f897e);
+  transition: width 0.3s ease-out;
+}
+
+.cin-text {
+  width: max-content;
+}
+
+/* A dark band behind the text, fading out at both ends. The text changes inside it. */
+.cin-text.cin-band > .cin-fx {
+  box-sizing: border-box;
+  padding: 0.85em 1.25em;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.6) 12%, rgba(0, 0, 0, 0.6) 88%, transparent);
+}
+
+.cin-text.cin-band .cin-line {
+  line-height: 1.5;
+}
+
+.cin-line {
+  font-family: "Signika", "Palatino Linotype", serif;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================
+   WHILE A SCREEN PLAYS
+   ============================================ */
+
+/* The screen shows the loading itself. */
+body.cin-active #notifications li.progress,
+body.cin-active #loading {
+  display: none !important;
+}
+
+body.cin-interface-hidden :is(#interface, #hud, #pause, #tooltip, #fast-tooltip, #players, .application,
+  .app.window-app) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.45s ease;
+}
+
+body.cin-interface-back :is(#interface, #hud, #pause, #players, .application, .app.window-app) {
+  animation: cin-interface-in 0.6s ease both;
+}
+
+@keyframes cin-interface-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ============================================
+   EDITOR
+   ============================================ */
+
+.cin-app .window-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The editor steps aside while one of its screens is previewed. */
+.cin-app.cin-away {
+  visibility: hidden;
+}
+
+.cin-editor,
+.cin-finishers {
+  --cin-line: rgba(255, 255, 255, 0.12);
+  --cin-soft: rgba(255, 255, 255, 0.06);
+  --cin-accent: #c9a86a;
+  --cin-muted: rgba(255, 255, 255, 0.55);
+}
+
+/* Lines and quiet text follow the theme: the one of the window where it has its own, else the one of the page. */
+body.theme-light .cin-editor,
+body.theme-light .cin-finishers {
+  --cin-line: rgba(0, 0, 0, 0.18);
+  --cin-soft: rgba(0, 0, 0, 0.06);
+  --cin-accent: #7d5d1e;
+  --cin-muted: rgba(0, 0, 0, 0.6);
+}
+
+.application.theme-dark .cin-editor,
+.application.theme-dark .cin-finishers {
+  --cin-line: rgba(255, 255, 255, 0.12);
+  --cin-soft: rgba(255, 255, 255, 0.06);
+  --cin-accent: #c9a86a;
+  --cin-muted: rgba(255, 255, 255, 0.55);
+}
+
+.application.theme-light .cin-editor,
+.application.theme-light .cin-finishers {
+  --cin-line: rgba(0, 0, 0, 0.18);
+  --cin-soft: rgba(0, 0, 0, 0.06);
+  --cin-accent: #7d5d1e;
+  --cin-muted: rgba(0, 0, 0, 0.6);
+}
+
+.cin-editor {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  font-size: 13px;
+}
+
+.cin-editor button {
+  width: auto;
+  min-height: 28px;
+  line-height: 1.2;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cin-editor button.cin-icon {
+  flex: none;
+  min-width: 28px;
+  padding: 4px 6px;
+}
+
+.cin-editor input[type="text"],
+.cin-editor input[type="number"],
+.cin-editor select {
+  height: 28px;
+  min-width: 0;
+}
+
+/* --- List of screens --- */
+
+.cin-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px;
+  border-right: 1px solid var(--cin-line);
+  gap: 8px;
+}
+
+.cin-side-head {
+  color: var(--cin-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cin-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.cin-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cin-list li:hover {
+  background: var(--cin-soft);
+}
+
+.cin-list li.cin-active {
+  border-color: var(--cin-accent);
+  background: var(--cin-soft);
+}
+
+.cin-list input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+}
+
+.cin-list-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Chosen screen --- */
+
+.cin-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.cin-empty {
+  margin: auto;
+  color: var(--cin-muted);
+}
+
+.cin-head {
+  display: flex;
+  gap: 6px;
+}
+
+.cin-head .cin-name {
+  flex: 1;
+  font-size: 15px;
+}
+
+/* --- Timeline --- */
+
+.cin-timeline {
+  flex: none;
+  border: 1px solid var(--cin-line);
+  border-radius: 4px;
+  outline: none;
+}
+
+.cin-timeline:focus-visible {
+  border-color: var(--cin-accent);
+}
+
+.cin-tl-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--cin-line);
+}
+
+.cin-tl-readout {
+  flex: 1;
+  color: var(--cin-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cin-tl-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.cin-tl-body {
+  padding: 0 10px 6px;
+  max-height: 232px;
+  overflow-y: auto;
+}
+
+.cin-tl-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 20px;
+  border-bottom: 1px solid var(--cin-line);
+  background: var(--cin-ruler, rgba(20, 16, 14, 0.92));
+  overflow: hidden;
+}
+
+.cin-tick {
+  position: absolute;
+  bottom: 0;
+  padding-left: 4px;
+  border-left: 1px solid var(--cin-line);
+  color: var(--cin-muted);
+  font-size: 10px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cin-tl-lanes {
+  position: relative;
+  overflow: hidden;
+}
+
+.cin-lane {
+  position: relative;
+  height: 28px;
+}
+
+.cin-lane:nth-child(odd) {
+  background: var(--cin-soft);
+}
+
+.cin-guide,
+.cin-end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.cin-guide {
+  border-left: 1px dashed rgba(110, 200, 190, 0.55);
+}
+
+.cin-end {
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.cin-block {
+  --cin-block: #6d6d6d;
+  position: absolute;
+  top: 3px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--cin-block) 70%, #fff);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--cin-block) 55%, transparent);
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.cin-block.cin-selected {
+  outline: 2px solid var(--cin-accent);
+  outline-offset: 0;
+  z-index: 2;
+}
+
+.cin-type-forward { --cin-block: #2f9c8f; }
+.cin-type-camera { --cin-block: #b98a2c; }
+.cin-type-image { --cin-block: #6a66c4; }
+.cin-type-text { --cin-block: #4f9a55; }
+.cin-type-audio { --cin-block: #7d8a3a; }
+.cin-type-macro { --cin-block: #b3653f; }
+
+/* Elements without a duration are a tag that starts at their instant. */
+.cin-block.cin-point {
+  width: max-content;
+  max-width: 220px;
+  border-left-width: 3px;
+  border-radius: 0 3px 3px 0;
+  overflow: visible;
+}
+
+.cin-block-label {
+  position: absolute;
+  inset: 0 8px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cin-point .cin-block-label {
+  position: static;
+  display: block;
+  padding: 0 8px 0 6px;
+}
+
+/* How long an element takes to come in and to go out. */
+.cin-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.cin-fade-in {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.6), transparent);
+}
+
+.cin-fade-out {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.6), transparent);
+}
+
+.cin-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.cin-handle-l { left: 0; }
+.cin-handle-r { right: 0; }
+
+/* --- Settings of the chosen element --- */
+
+.cin-inspector {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--cin-line);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+
+.cin-insp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--cin-line);
+}
+
+.cin-spacer {
+  flex: 1;
+}
+
+.cin-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cin-muted);
+}
+
+.cin-time input {
+  width: 74px;
+}
+
+.cin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  align-items: center;
+}
+
+.cin-h {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  padding: 0;
+  border: none;
+  color: var(--cin-accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.cin-row-file,
+.cin-row-longtext,
+.cin-row-action {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+}
+
+.cin-row-action {
+  display: block;
+}
+
+.cin-row-bool {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.cin-row input[type="checkbox"] {
+  margin: 0;
+  justify-self: end;
+}
+
+.cin-row input[type="color"] {
+  width: 100%;
+  height: 28px;
+  padding: 2px;
+}
+
+.cin-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cin-file {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cin-file input {
+  flex: 1;
+}
+
+.cin-preview-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cin-muted);
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Buttons --- */
+
+.cin-add,
+.cin-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cin-add button {
+  flex: 1;
+}
+
+.cin-foot button {
+  flex: 1;
+}
+
+.cin-confirm.cin-dirty {
+  border-color: var(--cin-accent);
+  box-shadow: 0 0 0 1px var(--cin-accent) inset;
+}
+
+/* --- Text dialog --- */
+
+.cin-text-dialog textarea {
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* ============================================
+   FINISHERS OF AN ITEM
+   ============================================ */
+
+.cin-finishers-app .window-content {
+  padding: 12px 14px 14px;
+  overflow: hidden auto;
+}
+
+.cin-finishers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.cin-fin-hint {
+  margin: 0;
+  color: var(--cin-muted);
+  line-height: 1.4;
+}
+
+.cin-fin-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  margin: 0;
+  padding: 6px 10px 10px;
+  border: 1px solid var(--cin-line);
+  border-radius: 6px;
+}
+
+.cin-fin-group legend {
+  padding: 0 6px;
+  color: var(--cin-accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cin-fin-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+}
+
+.cin-fin-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cin-fin-row select {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+}
+
+.cin-fin-refused select {
+  border-color: #c0563f;
+}
+
+.cin-fin-refused i {
+  color: #e0876f;
+}
+
+/* --- Links to the author's pages --- */
+
+/* Beside the module's title in Configure Settings and under the editor's list of screens. Colors come from the text
+   color, so they follow any theme. */
+.cin-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.6rem;
+  vertical-align: middle;
+}
+
+.cin-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 999px;
+  color: inherit;
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.75rem;
+  font-weight: normal;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: none;
+  opacity: 0.85;
+}
+
+.cin-page:hover {
+  color: #fff;
+  text-shadow: none;
+  opacity: 1;
+}
+
+.cin-page-patreon:hover {
+  border-color: #f96854;
+  background: #f96854;
+}
+
+.cin-page-discord:hover {
+  border-color: #5865f2;
+  background: #5865f2;
+}
+
+/* The title the module gives its own section of Configure Settings when it has none. */
+.cin-settings-title {
+  display: flex;
+  align-items: center;
+}
+
+/* Under the list of screens the two links share the width. */
+.cin-side .cin-pages {
+  display: flex;
+  flex: none;
+  margin-left: 0;
+}
+
+.cin-side .cin-page {
+  flex: 1;
+}
