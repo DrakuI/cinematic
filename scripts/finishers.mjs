@@ -443,31 +443,6 @@ export const finishersApi = {
 };
 
 /**
- * Copy what the items and macros of the world kept under another module id: the finishers of the items, of the world
- * and of its actors, and the mark of the macros they run. Used once, by the active Gamemaster.
- * @param {string} from   The other id
- * @returns {Promise<number>}   How many documents were changed
- */
-export async function adoptFlags(from) {
-  const jobs = [];
-  for ( const macro of game.macros ) {
-    if ( macro.flags?.[from]?.finisher === true ) jobs.push(macro.update({[`flags.${MODULE_ID}.finisher`]: true}));
-  }
-  const items = [...game.items, ...game.actors.contents.flatMap(actor => actor.items.contents)];
-  for ( const item of items ) {
-    const stored = item.flags?.[from]?.[FLAG];
-    if ( stored && (typeof stored === "object") && Object.keys(stored).length ) {
-      jobs.push(item.update({[`flags.${MODULE_ID}.${FLAG}`]: stored}));
-    }
-  }
-  const results = await Promise.allSettled(jobs);
-  for ( const result of results ) {
-    if ( result.status === "rejected" ) console.warn("Cinematic | A finisher could not be copied", result.reason);
-  }
-  return results.filter(result => result.status === "fulfilled").length;
-}
-
-/**
  * Start following the game. Returns the function that stops it.
  * @returns {() => void}
  */

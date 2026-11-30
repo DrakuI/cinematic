@@ -1,13 +1,17 @@
 /**
- * Cinematic: what a world kept from version 1 of the package.
+ * Cinematic: what a world kept from the module this one replaces.
  * Pure functions, no Foundry dependency.
  *
- * Version 1 was a loading screen set by options. A world that used it starts with a loading screen made from the
- * options stored there: tips, title, pictures, sound and times. Its custom screens are not converted.
+ * Custom Loading Screen, called version 1 here, was a loading screen set by options, under another id. A world that
+ * used it starts with a loading screen made from the options stored there: tips, title, pictures, sound and times.
+ * Its custom screens are not converted.
  */
 
 import {normalizeScreen, seedLoadingScreen} from "./model.mjs";
 import {linesOf} from "./paths.mjs";
+
+/** The id of version 1, under which a world keeps its options. */
+export const V1_ID = "custom-loading-screen";
 
 /** Options of version 1. A world has stored only those it changed. */
 export const V1_KEYS = Object.freeze([
@@ -17,8 +21,8 @@ export const V1_KEYS = Object.freeze([
 ]);
 
 /**
- * @param {object} stored   Values the package has stored in a world, by key
- * @returns {boolean}       Whether version 1 was set up there
+ * @param {object} stored   Values version 1 has stored in a world, by key
+ * @returns {boolean}       Whether it was set up there
  */
 export function usedV1(stored) {
   return V1_KEYS.some(key => Object.hasOwn(stored ?? {}, key));

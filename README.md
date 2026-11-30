@@ -1,9 +1,9 @@
-[![Downloads](https://img.shields.io/github/downloads/DrakuI/custom-loading-screen/total?label=downloads&style=for-the-badge)](https://github.com/DrakuI/custom-loading-screen/releases)
-[![Foundry Version](https://img.shields.io/badge/dynamic/json?label=Foundry&query=%24.compatibility.verified&url=https%3A%2F%2Fgithub.com%2FDrakuI%2Fcustom-loading-screen%2Freleases%2Flatest%2Fdownload%2Fmodule.json&color=orange&style=for-the-badge)](https://foundryvtt.com/packages/custom-loading-screen)
+[![Downloads](https://img.shields.io/github/downloads/DrakuI/cinematic/total?label=downloads&style=for-the-badge)](https://github.com/DrakuI/cinematic/releases)
+[![Foundry Version](https://img.shields.io/badge/dynamic/json?label=Foundry&query=%24.compatibility.verified&url=https%3A%2F%2Fgithub.com%2FDrakuI%2Fcinematic%2Freleases%2Flatest%2Fdownload%2Fmodule.json&color=orange&style=for-the-badge)](https://foundryvtt.com/packages/cinematic)
 [![Patreon](https://img.shields.io/badge/Patreon-F96854?logo=patreon&logoColor=white&style=for-the-badge)](https://patreon.com/noiterpg?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink)
 [![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/RNTmfrcmUC)
 
-# Custom Loading Screen
+# Cinematic
 
 Fork of [Loading Screen System](https://github.com/NoWitchCraft/loading-screen) 2.3.2 by NoWitchCraft
 (Apache-2.0) for Foundry VTT v14 (verified on 14.369). It shows a themed loading screen while a scene loads.

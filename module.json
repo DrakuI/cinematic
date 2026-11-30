@@ -1,5 +1,5 @@
 {
-  "id": "custom-loading-screen",
+  "id": "cinematic",
   "title": "Cinematic",
   "description": "Shows a loading screen while a new scene is loading. With tips, music, background images, wildcard support, and a brand new cinematic custom loading screen.",
   "version": "2.0.0",
@@ -13,11 +13,11 @@
       "discord": "nowitchcraft"
     }
   ],
-  "url": "https://github.com/DrakuI/custom-loading-screen",
-  "manifest": "https://github.com/DrakuI/custom-loading-screen/releases/latest/download/module.json",
-  "download": "https://github.com/DrakuI/custom-loading-screen/releases/download/v2.0.0/module.zip",
-  "bugs": "https://github.com/DrakuI/custom-loading-screen/issues",
-  "readme": "https://github.com/DrakuI/custom-loading-screen/blob/main/README.md",
+  "url": "https://github.com/DrakuI/cinematic",
+  "manifest": "https://github.com/DrakuI/cinematic/releases/latest/download/module.json",
+  "download": "https://github.com/DrakuI/cinematic/releases/download/v2.0.0/module.zip",
+  "bugs": "https://github.com/DrakuI/cinematic/issues",
+  "readme": "https://github.com/DrakuI/cinematic/blob/main/README.md",
   "license": "LICENSE",
   "compatibility": {
     "minimum": "14",
@@ -32,9 +32,9 @@
     ],
     "conflicts": [
       {
-        "id": "cinematic",
+        "id": "custom-loading-screen",
         "type": "module",
-        "reason": "The same module, as it was distributed by file."
+        "reason": "The module this one replaces."
       },
       {
         "id": "loading-screen",

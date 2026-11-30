@@ -6,10 +6,7 @@
  * Times are seconds. The schema in FIELDS drives both the normalization of stored data and the editor form.
  */
 
-export const MODULE_ID = "custom-loading-screen";
-
-/** The id the module had while it was distributed by file, before it became version 2 of this package. */
-export const BETA_ID = "cinematic";
+export const MODULE_ID = "cinematic";
 
 /** Element types, in the order of the editor's "add" buttons. */
 export const TYPES = Object.freeze(["macro", "audio", "image", "text", "forward", "camera"]);

@@ -7,8 +7,8 @@
  * with its own clock, meeting again at every change of scene.
  */
 
-import {BETA_ID, MODULE_ID, hasForward, normalizeScreen, seedLoadingScreen} from "./model.mjs";
-import {screenFromV1, usedV1} from "./legacy.mjs";
+import {MODULE_ID, hasForward, normalizeScreen, seedLoadingScreen} from "./model.mjs";
+import {V1_ID, screenFromV1, usedV1} from "./legacy.mjs";
 import {cacheKey, resolveSpec, splitSpec} from "./paths.mjs";
 import {Session, planPicks} from "./player.mjs";
 import {mountEditor} from "./editor-ui.mjs";
@@ -819,37 +819,16 @@ function storedSettings(id) {
 }
 
 /**
- * Copy what the world kept under the id the module had when it was distributed by file: the screen chosen for each
- * scene, the finishers of the items and the mark of the macros they run.
- */
-async function adoptBetaFlags() {
-  const jobs = [];
-  for ( const scene of game.scenes ) {
-    const screen = scene.flags?.[BETA_ID]?.screen;
-    if ( typeof screen === "string" ) jobs.push(scene.update({[`flags.${MODULE_ID}.screen`]: screen}));
-  }
-  await Promise.allSettled(jobs);
-  const finishers = await import("./finishers.mjs");
-  await finishers.adoptFlags(BETA_ID);
-}
-
-/**
- * Give a world its first screens, once. In this order: the screens it made while the module was distributed by file;
- * the loading screen of version 1 of the package, from the options stored there; the built-in loading screen.
+ * Give a world its first screen, once: the loading screen of the module this one replaces, from the options a world
+ * that used it has stored, otherwise the built-in loading screen.
  */
 async function seed() {
   if ( !installed() || !game.users.activeGM?.isSelf || game.settings.get(MODULE_ID, "seeded") ) return;
   if ( !store.screens().length ) {
     const fresh = {name: t("Seed.name"), tips: t("Seed.tips")};
-    const beta = storedSettings(BETA_ID);
-    const own = storedSettings(MODULE_ID);
-    if ( Array.isArray(beta.screens) && beta.screens.length ) {
-      const screens = beta.screens.map(normalizeScreen);
-      const chosen = String(beta.defaultScreen ?? "");
-      await store.save({screens, defaultId: screens.some(screen => screen.id === chosen) ? chosen : ""});
-      await adoptBetaFlags();
-    } else if ( usedV1(own) ) {
-      const {screen, isDefault} = screenFromV1(own, fresh);
+    const old = storedSettings(V1_ID);
+    if ( usedV1(old) ) {
+      const {screen, isDefault} = screenFromV1(old, fresh);
       await store.save({screens: [screen], defaultId: isDefault ? screen.id : ""});
     } else {
       const screen = seedLoadingScreen(fresh);
@@ -866,18 +845,7 @@ export const api = {
   stop: options => engine.stop(options),
   skip: () => engine.skip(),
   open: () => openEditor(),
-  screens: () => store.screens(),
-  /** The calls version 1 had for its custom screens, for the macros written with them. A screen is found by name. */
-  custom: {
-    list: () => store.screens(),
-    get: key => store.get(key),
-    play: key => engine.play(key),
-    changeScene: (key, scene) => engine.play(key, {scene}),
-    preview: key => engine.preview(key),
-    stop: options => engine.stop(options),
-    skip: () => engine.skip(),
-    open: () => openEditor()
-  }
+  screens: () => store.screens()
 };
 
 function init() {
